@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Owner Admin Panel — Vamika Order Desk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f4f1; --surface: #fff; --primary: #c2410c; --ink: #1c1510;
+      --muted: #6b5d55; --border: #e7ddd6; --green: #15803d; --blue: #1d4ed8; --red: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; padding-bottom: 40px; }
+
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .login-card {
+      background: #fff; width: 100%; max-width: 410px; border-radius: 22px; padding: 26px 22px;
+      border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(0,0,0,.08);
+    }
+
+    header {
+      background: linear-gradient(135deg, #1f140e, #5c2412); color: #fff; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 16px; }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; }
+    .tab {
+      padding: 9px 15px; border-radius: 999px; background: #fff; border: 1.5px solid var(--border);
+      font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 3px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 13.5px; outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--primary); }
+
+    .btn {
+      padding: 9px 14px; border-radius: 10px; border: none; font-weight: 700; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: #fee2e2; color: var(--red); }
+    .btn-ghost { background: #f3ece7; color: var(--ink); }
+    .btn-full { width: 100%; padding: 12px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #f0e8e1; }
+    th { font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+    .tbl-wrap { overflow-x: auto; }
+    .badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; display: inline-block; }
+    .b-green { background: #dcfce7; color: #15803d; }
+    .b-orange { background: #ffedd5; color: #9a3412; }
+    .b-red { background: #fee2e2; color: #b91c1c; }
+    .b-blue { background: #dbeafe; color: #1d4ed8; }
+    .seed-banner {
+      background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 2px dashed var(--primary);
+      border-radius: 16px; padding: 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <!-- Login -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;">Vamika Cake & Fast Food</div>
+      <h2 style="font-size:22px;font-weight:800;margin:4px 0 6px;">👑 Owner Admin Login</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Menu, rates, staff, delivery boys aur daily sales manage karein.</p>
+      <form id="loginForm">
+        <div class="field"><label>Owner Email</label><input type="email" id="emailInput" placeholder="owner@vamika.in" required /></div>
+        <div class="field"><label>Password</label><input type="password" id="passInput" placeholder="••••••••" required /></div>
+        <button type="submit" class="btn btn-primary btn-full">Login to Admin Panel</button>
+      </form>
+      <div id="loginErr" style="color:var(--red);font-size:12.5px;font-weight:600;margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Admin App -->
+  <div id="appView" style="display:none;">
+    <header>
+      <div>
+        <div style="font-weight:800;font-size:16px;">👑 Vamika — Owner Admin Panel</div>
+        <div style="font-size:11.5px;color:#fed7aa;" id="ownerEmailLbl">Owner</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-ghost" id="exportCsvBtn" style="padding:7px 12px;font-size:12px;">📥 Export CSV</button>
+        <button class="btn btn-red" id="logoutBtn" style="padding:7px 12px;font-size:12px;">Logout</button>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div id="seedBanner" class="seed-banner" style="display:none;">
+        <div>
+          <strong style="font-size:15px;">🚀 First-Time Store Setup Ready!</strong>
+          <div style="font-size:12.5px;color:var(--muted);">Ek click me Vamika ki default settings aur 20 menu items database me load karein.</div>
+        </div>
+        <button class="btn btn-primary" id="seedNowBtn">⚡ Seed Default Vamika Menu & Settings</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="overview">📊 Sales & Audit</button>
+        <button class="tab" data-tab="menu">🍽️ Menu & Rates</button>
+        <button class="tab" data-tab="team">👥 Staff & Riders</button>
+        <button class="tab" data-tab="ledger">💵 Rider COD Ledger</button>
+        <button class="tab" data-tab="settings">⚙️ Store & Lock Settings</button>
+      </div>
+
+      <!-- TAB 1: Overview -->
+      <section id="tab_overview">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-lbl">Total Completed Sales</div><div class="kpi-val" id="kpiRev">₹0</div></div>
+          <div class="kpi"><div class="kpi-lbl">Total Orders</div><div class="kpi-val" id="kpiOrders">0</div></div>
+          <div class="kpi"><div class="kpi-lbl">COD vs UPI Sales</div><div class="kpi-val" style="font-size:16px;" id="kpiSplit">₹0 / ₹0</div></div>
+          <div class="kpi"><div class="kpi-lbl">PIN Verified Deliveries</div><div class="kpi-val" style="color:var(--green);" id="kpiPin">0</div></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Recent Orders & Verification Audit Log</h3>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr><th>Order</th><th>Customer</th><th>Type / Pay</th><th>Total</th><th>Status</th><th>Rider / Verification</th></tr>
+              </thead>
+              <tbody id="auditBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Menu -->
+      <section id="tab_menu" style="display:none;">
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:12px;">➕ Add New Menu Item</h3>
+          <form id="addItemForm" class="grid-2">
+            <div class="field"><label>Item Name *</label><input type="text" id="newItemName" placeholder="e.g. Red Velvet Cake (500g)" required /></div>
+            <div class="field">
+              <label>Category *</label>
+              <select id="newItemCat">
+                <option>Cakes</option><option>Pizza</option><option>Burgers & Sandwich</option><option>Fast Food</option><option>Shakes & Drinks</option><option>Combos</option>
+              </select>
+            </div>
+            <div class="field"><label>Price (₹) *</label><input type="number" id="newItemPrice" min="1" placeholder="399" required /></div>
+            <div class="field" style="display:flex;align-items:flex-end;gap:10px;">
+              <label style="display:flex;align-items:center;gap:6px;margin-bottom:10px;cursor:pointer;">
+                <input type="checkbox" id="newItemPop" style="width:16px;height:16px;" /> Popular Tag
+              </label>
+              <button type="submit" class="btn btn-primary" style="margin-bottom:2px;flex:1;">+ Add Item</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+            <h3 style="font-size:15px;font-weight:800;">Live Menu Items (<span id="menuCount">0</span>)</h3>
+            <input type="text" id="menuSearch" placeholder="Search item..." style="padding:7px 11px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;" />
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Item</th><th>Category</th><th>Rate (₹)</th><th>Stock</th><th>Action</th></tr></thead>
+              <tbody id="menuBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Team -->
+      <section id="tab_team" style="display:none;">
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:4px;">➕ Create Staff or Delivery Boy Account</h3>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Yahan se naya Staff ya Rider account banega aur unhe unke panel (`staff.html` / `rider.html`) ka login mil jayega.</p>
+          <form id="addUserForm" class="grid-2">
+            <div class="field"><label>Full Name *</label><input type="text" id="uName" placeholder="e.g. Rahul Verma" required /></div>
+            <div class="field"><label>WhatsApp / Phone *</label><input type="tel" id="uPhone" placeholder="9876543210" required /></div>
+            <div class="field">
+              <label>Role *</label>
+              <select id="uRole">
+                <option value="rider">🛵 Delivery Boy (Rider Panel)</option>
+                <option value="staff">🍳 Cafe Staff (Kitchen Panel)</option>
+                <option value="owner">👑 Co-Owner (Admin Panel)</option>
+              </select>
+            </div>
+            <div class="field"><label>Login Email *</label><input type="email" id="uEmail" placeholder="rahul@vamika.in" required /></div>
+            <div class="field"><label>Login Password (min 6 chars) *</label><input type="text" id="uPass" placeholder="e.g. rahul123" minlength="6" required /></div>
+            <div class="field" style="display:flex;align-items:flex-end;">
+              <button type="submit" class="btn btn-primary btn-full" id="createUserBtn">Create Account</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Active Staff & Delivery Boys</h3>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Role</th><th>Email / Phone</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="teamBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: COD Ledger -->
+      <section id="tab_ledger" style="display:none;">
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">💵 Rider Cash-on-Delivery (COD) Settlement</h3>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Delivery Boy</th><th>Delivered Orders</th><th>Pending COD Cash</th><th>Settled Cash</th><th>Action</th></tr></thead>
+              <tbody id="ledgerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: Settings -->
+      <section id="tab_settings" style="display:none;">
+        <div class="card">
+          <h3 style="font-size:15px;font-weight:800;margin-bottom:12px;">⚙️ Store, Delivery & Rider Lock Settings</h3>
+          <form id="settingsForm" class="grid-2">
+            <div class="field"><label>Store Name</label><input type="text" id="setStoreName" /></div>
+            <div class="field"><label>Store WhatsApp Number (with 91)</label><input type="text" id="setPhone" /></div>
+            <div class="field"><label>Store Address</label><input type="text" id="setAddress" /></div>
+            <div class="field"><label>UPI ID (for QR & Copy)</label><input type="text" id="setUpi" /></div>
+            <div class="field"><label>Delivery Charge (₹)</label><input type="number" id="setDelFee" min="0" /></div>
+            <div class="field"><label>Free Delivery Above (₹)</label><input type="number" id="setFreeAbove" min="0" /></div>
+            <div class="field">
+              <label>Rider Accept Lock Hold Timer</label>
+              <select id="setLockMin">
+                <option value="2">2 Minutes Hold</option>
+                <option value="3">3 Minutes Hold (Recommended)</option>
+                <option value="4">4 Minutes Hold</option>
+              </select>
+            </div>
+            <div class="field" style="display:flex;flex-direction:column;justify-content:center;gap:10px;padding-top:10px;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);cursor:pointer;">
+                <input type="checkbox" id="setIsOpen" style="width:18px;height:18px;" /> Store Open for Orders
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);cursor:pointer;">
+                <input type="checkbox" id="setReqPin" style="width:18px;height:18px;" /> Require 4-Digit Delivery PIN
+              </label>
+            </div>
+            <div style="grid-column:1/-1;">
+              <button type="submit" class="btn btn-primary">💾 Save Store Settings</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      db, auth, firebaseConfig, STORE_ID, BOOTSTRAP_OWNER_EMAIL, DEFAULT_SETTINGS, DEFAULT_MENU,
+      formatINR, formatTime, formatDateShort, escapeHtml, showToast, showConfigWarningIfNeeded
+    } from "./firebase-config.js";
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import {
+      collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, serverTimestamp, query, orderBy, limit
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    showConfigWarningIfNeeded();
+
+    let orders = [], menu = [], users = [], settings = { ...DEFAULT_SETTINGS };
+    let unsubs = [];
+
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      document.getElementById("loginErr").textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("emailInput").value.trim(), document.getElementById("passInput").value);
+      } catch (err) {
+        document.getElementById("loginErr").textContent = "Login failed: " + err.message;
+      }
+    };
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        ["overview", "menu", "team", "ledger", "settings"].forEach(t => {
+          document.getElementById("tab_" + t).style.display = t === btn.dataset.tab ? "block" : "none";
+        });
+      };
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        unsubs.forEach(u => u()); unsubs = [];
+        document.getElementById("loginView").style.display = "flex";
+        document.getElementById("appView").style.display = "none";
+        return;
+      }
+
+      const userRef = doc(db, "stores", STORE_ID, "users", user.uid);
+      const profSnap = await getDoc(userRef);
+      const isBootstrap = user.email?.toLowerCase() === BOOTSTRAP_OWNER_EMAIL.toLowerCase();
+
+      if (!profSnap.exists() && isBootstrap) {
+        await setDoc(userRef, {
+          name: "Store Owner",
+          email: user.email,
+          phone: "",
+          role: "owner",
+          active: true,
+          createdAt: serverTimestamp()
+        });
+      } else if (!isBootstrap && (!profSnap.exists() || profSnap.data().role !== "owner" || profSnap.data().active === false)) {
+        await signOut(auth);
+        document.getElementById("loginErr").textContent = "Access denied: Sirf Owner account hi Admin Panel khol sakta hai.";
+        return;
+      }
+
+      document.getElementById("ownerEmailLbl").textContent = user.email;
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("appView").style.display = "block";
+      startListeners();
+    });
+
+    function startListeners() {
+      unsubs.forEach(u => u());
+      unsubs = [];
+
+      unsubs.push(onSnapshot(doc(db, "stores", STORE_ID, "settings", "config"), (s) => {
+        if (s.exists()) settings = { ...DEFAULT_SETTINGS, ...s.data() };
+        fillSettingsForm();
+      }));
+
+      unsubs.push(onSnapshot(collection(db, "stores", STORE_ID, "menu"), (s) => {
+        menu = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99) || a.name.localeCompare(b.name));
+        document.getElementById("seedBanner").style.display = menu.length === 0 ? "flex" : "none";
+        renderMenu();
+      }));
+
+      unsubs.push(onSnapshot(collection(db, "stores", STORE_ID, "users"), (s) => {
+        users = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderTeam();
+        renderLedger();
+      }));
+
+      const oq = query(collection(db, "stores", STORE_ID, "orders"), orderBy("createdAtMs", "desc"), limit(150));
+      unsubs.push(onSnapshot(oq, (s) => {
+        orders = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderOverview();
+        renderLedger();
+      }));
+    }
+
+    // Seed Default Store & 20 Menu Items
+    document.getElementById("seedNowBtn").onclick = async () => {
+      const btn = document.getElementById("seedNowBtn");
+      btn.disabled = true; btn.textContent = "Seeding...";
+      try {
+        const batch = writeBatch(db);
+        batch.set(doc(db, "stores", STORE_ID, "settings", "config"), DEFAULT_SETTINGS, { merge: true });
+        DEFAULT_MENU.forEach((item, idx) => {
+          const ref = doc(collection(db, "stores", STORE_ID, "menu"));
+          batch.set(ref, { ...item, sortOrder: idx + 1 });
+        });
+        await batch.commit();
+        showToast("20 Vamika menu items & settings added!", "success");
+      } catch (e) {
+        showToast("Seed failed: " + e.message, "error");
+      } finally {
+        btn.disabled = false; btn.textContent = "⚡ Seed Default Vamika Menu & Settings";
+      }
+    };
+
+    function renderOverview() {
+      const completed = orders.filter(o => o.status === "completed");
+      const rev = completed.reduce((s, o) => s + Number(o.total || 0), 0);
+      const codRev = completed.filter(o => o.paymentMode === "COD").reduce((s, o) => s + Number(o.total || 0), 0);
+      const upiRev = completed.filter(o => o.paymentMode === "UPI").reduce((s, o) => s + Number(o.total || 0), 0);
+      const pinCnt = completed.filter(o => o.verificationMethod === "pin").length;
+
+      document.getElementById("kpiRev").textContent = formatINR(rev);
+      document.getElementById("kpiOrders").textContent = orders.length;
+      document.getElementById("kpiSplit").textContent = `${formatINR(codRev)} / ${formatINR(upiRev)}`;
+      document.getElementById("kpiPin").textContent = pinCnt;
+
+      document.getElementById("auditBody").innerHTML = orders.slice(0, 50).map(o => `
+        <tr>
+          <td><strong>${escapeHtml(o.orderNumber)}</strong><div style="font-size:11px;color:var(--muted);">${formatDateShort(o.createdAtMs)} ${formatTime(o.createdAtMs)}</div></td>
+          <td>${escapeHtml(o.customerName)}<div style="font-size:11px;color:var(--muted);">${escapeHtml(o.customerPhone)}</div></td>
+          <td>${o.orderType.toUpperCase()} · ${o.paymentMode}</td>
+          <td><strong>${formatINR(o.total)}</strong></td>
+          <td><span class="badge ${o.status === "completed" ? "b-green" : o.status === "rejected" ? "b-red" : "b-orange"}">${escapeHtml(o.status)}</span></td>
+          <td>
+            ${o.lockedByRiderName ? `🛵 ${escapeHtml(o.lockedByRiderName)}<br/>` : ""}
+            <span style="font-size:11.5px;color:var(--muted);">
+              ${o.verificationMethod === "pin" ? "✅ PIN Verified" : o.verificationMethod === "staff_override" ? `🛡️ Override (${escapeHtml(o.overrideBy || "")})` : o.status}
+            </span>
+          </td>
+        </tr>`).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No orders yet.</td></tr>`;
+    }
+
+    function renderMenu() {
+      const q = document.getElementById("menuSearch").value.trim().toLowerCase();
+      const list = menu.filter(i => !q || i.name.toLowerCase().includes(q) || (i.category || "").toLowerCase().includes(q));
+      document.getElementById("menuCount").textContent = menu.length;
+      document.getElementById("menuBody").innerHTML = list.map(i => `
+        <tr>
+          <td><strong>${escapeHtml(i.name)}</strong> ${i.popular ? '<span class="badge b-orange">★</span>' : ''}</td>
+          <td>${escapeHtml(i.category)}</td>
+          <td>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <input type="number" value="${i.price}" id="pr_${i.id}" style="width:76px;padding:5px 7px;border:1px solid var(--border);border-radius:7px;font-weight:700;" />
+              <button class="btn btn-ghost" data-save-price="${i.id}" style="padding:5px 9px;font-size:11.5px;">Save</button>
+            </div>
+          </td>
+          <td>
+            <button class="btn ${i.inStock !== false ? "btn-green" : "btn-red"}" data-toggle-stock="${i.id}" style="padding:5px 10px;font-size:11.5px;">
+              ${i.inStock !== false ? "In Stock" : "Out of Stock"}
+            </button>
+          </td>
+          <td><button class="btn btn-red" data-del-item="${i.id}" style="padding:5px 9px;font-size:11.5px;">Delete</button></td>
+        </tr>`).join("");
+
+      document.querySelectorAll("[data-save-price]").forEach(b => b.onclick = async () => {
+        const val = Number(document.getElementById("pr_" + b.dataset.savePrice).value);
+        if (val <= 0) return showToast("Invalid price", "error");
+        await updateDoc(doc(db, "stores", STORE_ID, "menu", b.dataset.savePrice), { price: val });
+        showToast("Rate updated live!", "success");
+      });
+      document.querySelectorAll("[data-toggle-stock]").forEach(b => b.onclick = async () => {
+        const item = menu.find(x => x.id === b.dataset.toggleStock);
+        await updateDoc(doc(db, "stores", STORE_ID, "menu", item.id), { inStock: item.inStock === false });
+        showToast("Stock updated!", "info");
+      });
+      document.querySelectorAll("[data-del-item]").forEach(b => b.onclick = async () => {
+        if (!confirm("Delete this menu item?")) return;
+        await deleteDoc(doc(db, "stores", STORE_ID, "menu", b.dataset.delItem));
+        showToast("Item deleted", "info");
+      });
+    }
+    document.getElementById("menuSearch").oninput = renderMenu;
+
+    document.getElementById("addItemForm").onsubmit = async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "stores", STORE_ID, "menu"), {
+        name: document.getElementById("newItemName").value.trim(),
+        category: document.getElementById("newItemCat").value,
+        price: Number(document.getElementById("newItemPrice").value),
+        popular: document.getElementById("newItemPop").checked,
+        veg: true,
+        inStock: true,
+        sortOrder: menu.length + 1
+      });
+      e.target.reset();
+      showToast("New menu item added live!", "success");
+    };
+
+    // Create Staff/Rider using Secondary Firebase App (keeps Owner logged in!)
+    document.getElementById("addUserForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("createUserBtn");
+      btn.disabled = true; btn.textContent = "Creating...";
+      let secApp = null;
+      try {
+        const name = document.getElementById("uName").value.trim();
+        const phone = document.getElementById("uPhone").value.trim();
+        const role = document.getElementById("uRole").value;
+        const email = document.getElementById("uEmail").value.trim();
+        const pass = document.getElementById("uPass").value;
+
+        secApp = initializeApp(firebaseConfig, "UserCreator_" + Date.now());
+        const secAuth = getAuth(secApp);
+        const cred = await createUserWithEmailAndPassword(secAuth, email, pass);
+        const newUid = cred.user.uid;
+        await signOut(secAuth);
+
+        await setDoc(doc(db, "stores", STORE_ID, "users", newUid), {
+          name, phone, role, email, active: true, online: true, createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        showToast(`${role.toUpperCase()} account created for ${name}!`, "success");
+      } catch (err) {
+        showToast("Account create error: " + err.message, "error");
+      } finally {
+        if (secApp) await deleteApp(secApp).catch(() => {});
+        btn.disabled = false; btn.textContent = "Create Account";
+      }
+    };
+
+    function renderTeam() {
+      document.getElementById("teamBody").innerHTML = users.map(u => `
+        <tr>
+          <td><strong>${escapeHtml(u.name)}</strong></td>
+          <td><span class="badge ${u.role === "owner" ? "b-orange" : u.role === "staff" ? "b-blue" : "b-green"}">${escapeHtml(u.role.toUpperCase())}</span></td>
+          <td>${escapeHtml(u.email)}<div style="font-size:11.5px;color:var(--muted);">${escapeHtml(u.phone || "")}</div></td>
+          <td>${u.active === false ? '<span class="badge b-red">Disabled</span>' : u.role === "rider" ? (u.online !== false ? '<span class="badge b-green">● Online</span>' : '<span class="badge b-orange">○ Offline</span>') : '<span class="badge b-green">Active</span>'}</td>
+          <td>
+            ${u.role !== "owner" ? `<button class="btn ${u.active === false ? "btn-green" : "btn-red"}" data-toggle-user="${u.id}" style="padding:5px 10px;font-size:11.5px;">${u.active === false ? "Enable" : "Disable"}</button>` : "—"}
+          </td>
+        </tr>`).join("");
+      document.querySelectorAll("[data-toggle-user]").forEach(b => b.onclick = async () => {
+        const u = users.find(x => x.id === b.dataset.toggleUser);
+        await updateDoc(doc(db, "stores", STORE_ID, "users", u.id), { active: u.active === false });
+        showToast("User status updated", "info");
+      });
+    }
+
+    function renderLedger() {
+      const riders = users.filter(u => u.role === "rider");
+      document.getElementById("ledgerBody").innerHTML = riders.map(r => {
+        const delOrders = orders.filter(o => o.status === "completed" && o.lockedByRiderId === r.id);
+        const pendingOrders = delOrders.filter(o => o.paymentMode === "COD" && !o.codSettled);
+        const pendingAmt = pendingOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+        const settledAmt = delOrders.filter(o => o.paymentMode === "COD" && o.codSettled).reduce((s, o) => s + Number(o.total || 0), 0);
+        return `
+          <tr>
+            <td><strong>🛵 ${escapeHtml(r.name)}</strong><div style="font-size:11px;color:var(--muted);">${escapeHtml(r.phone || "")}</div></td>
+            <td>${delOrders.length}</td>
+            <td><strong style="color:${pendingAmt > 0 ? "var(--primary)" : "var(--green)"};">${formatINR(pendingAmt)}</strong> (${pendingOrders.length})</td>
+            <td>${formatINR(settledAmt)}</td>
+            <td>
+              ${pendingAmt > 0
+                ? `<button class="btn btn-green" data-settle-rider="${r.id}" style="padding:6px 11px;font-size:12px;">✅ Mark Settled</button>`
+                : `<span style="font-size:12px;color:var(--green);font-weight:700;">All Clear</span>`}
+            </td>
+          </tr>`;
+      }).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No riders added yet.</td></tr>`;
+
+      document.querySelectorAll("[data-settle-rider]").forEach(b => b.onclick = async () => {
+        const rid = b.dataset.settleRider;
+        const toSettle = orders.filter(o => o.status === "completed" && o.lockedByRiderId === rid && o.paymentMode === "COD" && !o.codSettled);
+        if (!toSettle.length || !confirm(`Mark ${toSettle.length} COD orders as settled?`)) return;
+        const batch = writeBatch(db);
+        toSettle.forEach(o => batch.update(doc(db, "stores", STORE_ID, "orders", o.id), { codSettled: true, settledAt: serverTimestamp() }));
+        await batch.commit();
+        showToast("Rider COD cash settled!", "success");
+      });
+    }
+
+    function fillSettingsForm() {
+      document.getElementById("setStoreName").value = settings.storeName || "";
+      document.getElementById("setPhone").value = settings.phone || "";
+      document.getElementById("setAddress").value = settings.address || "";
+      document.getElementById("setUpi").value = settings.upiId || "";
+      document.getElementById("setDelFee").value = settings.deliveryFee ?? 20;
+      document.getElementById("setFreeAbove").value = settings.freeDeliveryAbove ?? 299;
+      document.getElementById("setLockMin").value = String(settings.riderLockMinutes || 3);
+      document.getElementById("setIsOpen").checked = settings.isOpen !== false;
+      document.getElementById("setReqPin").checked = settings.requireDeliveryPin !== false;
+    }
+
+    document.getElementById("settingsForm").onsubmit = async (e) => {
+      e.preventDefault();
+      await setDoc(doc(db, "stores", STORE_ID, "settings", "config"), {
+        storeName: document.getElementById("setStoreName").value.trim(),
+        phone: document.getElementById("setPhone").value.trim(),
+        address: document.getElementById("setAddress").value.trim(),
+        upiId: document.getElementById("setUpi").value.trim(),
+        deliveryFee: Number(document.getElementById("setDelFee").value || 0),
+        freeDeliveryAbove: Number(document.getElementById("setFreeAbove").value || 0),
+        riderLockMinutes: Number(document.getElementById("setLockMin").value || 3),
+        isOpen: document.getElementById("setIsOpen").checked,
+        requireDeliveryPin: document.getElementById("setReqPin").checked
+      }, { merge: true });
+      showToast("Store settings saved live!", "success");
+    };
+
+    // CSV Export
+    document.getElementById("exportCsvBtn").onclick = () => {
+      const headers = ["OrderNumber", "Date", "Customer", "Phone", "Type", "Payment", "Total", "Status", "Rider", "Verification", "CODSettled"];
+      const rows = orders.map(o => [
+        o.orderNumber,
+        o.createdAtMs ? new Date(o.createdAtMs).toLocaleString("en-IN") : "",
+        o.customerName, o.customerPhone, o.orderType, o.paymentMode, o.total, o.status,
+        o.lockedByRiderName || "", o.verificationMethod || "", o.codSettled ? "Yes" : "No"
+      ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `vamika-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    };
+  </script>
+</body>
+</html>

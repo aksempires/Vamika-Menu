@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rider Dispatch Panel — Vamika Order Desk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6f9; --surface: #fff; --primary: #c2410c; --ink: #111827;
+      --muted: #64748b; --border: #e2e8f0; --green: #15803d; --blue: #1d4ed8; --red: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; padding-bottom: 40px; }
+
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .login-card {
+      background: #fff; width: 100%; max-width: 400px; border-radius: 22px; padding: 26px 22px;
+      border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,.08);
+    }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .field input { width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 11px; font-size: 14px; outline: none; }
+    .field input:focus { border-color: var(--primary); }
+
+    header {
+      background: #0f172a; color: #fff; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .sound-bar {
+      background: #fef3c7; color: #92400e; padding: 10px 16px; font-size: 13px; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+    .sec-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin: 16px 0 8px; }
+    .card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 15px; margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.04);
+    }
+    .card.my-active { border-color: var(--green); }
+    .card.locked-other { background: #f8fafc; opacity: .82; border-style: dashed; }
+    .badge { font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; display: inline-block; }
+    .b-orange { background: #ffedd5; color: #9a3412; }
+    .b-green { background: #dcfce7; color: #15803d; }
+    .b-amber { background: #fef3c7; color: #92400e; }
+    .b-gray { background: #e2e8f0; color: #475569; }
+
+    .btn {
+      padding: 11px 14px; border-radius: 11px; border: none; font-weight: 800; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+    }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-red { background: #fee2e2; color: var(--red); }
+    .btn-ghost { background: #f1f5f9; color: var(--ink); }
+    .btn-full { width: 100%; }
+
+    .pin-verify-box {
+      background: #fff7ed; border: 1.5px solid #fdba74; border-radius: 13px; padding: 12px; margin-top: 12px;
+    }
+    .pin-input {
+      width: 100%; padding: 11px; font-size: 20px; font-weight: 800; letter-spacing: 8px; text-align: center;
+      border: 2px solid var(--primary); border-radius: 10px; background: #fff; margin: 8px 0; outline: none;
+    }
+    .shake { animation: shakeAnim .32s ease; }
+    @keyframes shakeAnim {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login View -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;">Vamika Delivery Partner</div>
+      <h2 style="font-size:22px;font-weight:800;margin:4px 0 6px;">🛵 Delivery Boy Login</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Apne rider email aur password se login karein.</p>
+      <form id="loginForm">
+        <div class="field"><label>Rider Email</label><input type="email" id="emailInput" placeholder="rahul@vamika.in" required /></div>
+        <div class="field"><label>Password</label><input type="password" id="passInput" placeholder="••••••••" required /></div>
+        <button type="submit" class="btn btn-primary btn-full">Login as Rider</button>
+      </form>
+      <div id="loginErr" style="color:var(--red);font-size:12.5px;font-weight:600;margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Main Rider App -->
+  <div id="appView" style="display:none;">
+    <header>
+      <div>
+        <div style="font-weight:800;font-size:16px;">🛵 Vamika Rider Dispatch</div>
+        <div style="font-size:12px;color:#cbd5e1;" id="riderNameLabel">Rider</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-green" id="dutyToggleBtn" style="padding:7px 12px;font-size:12px;">● Online</button>
+        <button class="btn btn-red" id="logoutBtn" style="padding:7px 11px;font-size:12px;">Logout</button>
+      </div>
+    </header>
+
+    <div class="sound-bar" id="soundBar">
+      <span>🔔 Naye delivery orders ki ring bajne ke liye tap karein.</span>
+      <button class="btn btn-primary" id="enableSoundBtn" style="padding:7px 12px;font-size:12px;">Enable Alert</button>
+    </div>
+
+    <div class="wrap">
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">My Delivered Orders</div>
+          <div class="kpi-val" id="kpiDelivered">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Pending COD Cash in Hand</div>
+          <div class="kpi-val" style="color:var(--primary);" id="kpiCod">₹0</div>
+        </div>
+      </div>
+
+      <div class="sec-title">📦 My Active Deliveries</div>
+      <div id="myOrdersBox"></div>
+
+      <div class="sec-title">🔔 Incoming Delivery Queue</div>
+      <div id="queueBox"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      db, auth, STORE_ID, DEFAULT_SETTINGS,
+      hashDeliveryPin, formatINR, formatTime, formatCountdown, buildWaLink,
+      unlockAudio, playAlertChime, escapeHtml, showToast, showConfigWarningIfNeeded
+    } from "./firebase-config.js";
+    import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import {
+      collection, doc, getDoc, onSnapshot, updateDoc, runTransaction, arrayUnion, serverTimestamp, query, where, orderBy, limit
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    showConfigWarningIfNeeded();
+
+    let currentUser = null;
+    let profile = null;
+    let settings = { ...DEFAULT_SETTINGS };
+    let orders = [];
+    let unsubOrders = null;
+    let unsubSettings = null;
+    let knownAvailableIds = new Set();
+    let initialDone = false;
+
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      document.getElementById("loginErr").textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("emailInput").value.trim(), document.getElementById("passInput").value);
+      } catch (err) {
+        document.getElementById("loginErr").textContent = "Login failed: " + err.message;
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+    document.getElementById("enableSoundBtn").onclick = () => {
+      unlockAudio(); playAlertChime("rider");
+      document.getElementById("soundBar").style.display = "none";
+      showToast("Rider delivery alerts enabled!", "success");
+    };
+
+    document.getElementById("dutyToggleBtn").onclick = async () => {
+      if (!currentUser || !profile) return;
+      const next = !profile.online;
+      await updateDoc(doc(db, "stores", STORE_ID, "users", currentUser.uid), { online: next });
+      profile.online = next;
+      updateDutyBtn();
+      showToast(next ? "You are now ONLINE for deliveries" : "You are OFFLINE", "info");
+    };
+
+    function updateDutyBtn() {
+      const btn = document.getElementById("dutyToggleBtn");
+      btn.textContent = profile.online !== false ? "● Online" : "○ Offline";
+      btn.className = "btn " + (profile.online !== false ? "btn-green" : "btn-ghost");
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        if (unsubOrders) unsubOrders();
+        if (unsubSettings) unsubSettings();
+        document.getElementById("loginView").style.display = "flex";
+        document.getElementById("appView").style.display = "none";
+        return;
+      }
+      const snap = await getDoc(doc(db, "stores", STORE_ID, "users", user.uid));
+      if (!snap.exists() || !["rider", "staff", "owner"].includes(snap.data().role) || snap.data().active === false) {
+        await signOut(auth);
+        document.getElementById("loginErr").textContent = "Access denied: Rider account active nahi hai.";
+        return;
+      }
+      currentUser = user;
+      profile = snap.data();
+      document.getElementById("riderNameLabel").textContent = `${profile.name} · ${profile.phone || user.email}`;
+      updateDutyBtn();
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("appView").style.display = "block";
+
+      unsubSettings = onSnapshot(doc(db, "stores", STORE_ID, "settings", "config"), s => {
+        if (s.exists()) settings = { ...DEFAULT_SETTINGS, ...s.data() };
+      });
+
+      const q = query(collection(db, "stores", STORE_ID, "orders"), where("orderType", "==", "delivery"), orderBy("createdAtMs", "desc"), limit(60));
+      unsubOrders = onSnapshot(q, (qs) => {
+        orders = qs.docs.map(d => ({ id: d.id, ...d.data() }));
+        const now = Date.now();
+        const availableNow = orders.filter(o =>
+          ["accepted", "ready"].includes(o.status) &&
+          !(o.rejectedByRiders || []).includes(currentUser.uid) &&
+          (o.riderStatus === "searching" || (o.riderStatus === "locked" && (!o.lockExpiresAt || o.lockExpiresAt <= now)))
+        );
+        if (initialDone && profile.online !== false) {
+          for (const o of availableNow) {
+            if (!knownAvailableIds.has(o.id)) {
+              playAlertChime("rider");
+              showToast(`🔔 New Delivery Request ${o.orderNumber}!`, "info");
+              break;
+            }
+          }
+        }
+        knownAvailableIds = new Set(availableNow.map(o => o.id));
+        initialDone = true;
+        renderRiderView();
+      }, (err) => {
+        // Fallback query if composite index is not created yet
+        if (err.code === "failed-precondition") {
+          const fallbackQ = query(collection(db, "stores", STORE_ID, "orders"), orderBy("createdAtMs", "desc"), limit(60));
+          unsubOrders = onSnapshot(fallbackQ, (qs2) => {
+            orders = qs2.docs.map(d => ({ id: d.id, ...d.data() })).filter(o => o.orderType === "delivery");
+            renderRiderView();
+          });
+        } else {
+          showToast("Sync error: " + err.message, "error");
+        }
+      });
+    });
+
+    function renderRiderView() {
+      const now = Date.now();
+      const uid = currentUser.uid;
+
+      // KPIs
+      const myDelivered = orders.filter(o => o.status === "completed" && o.lockedByRiderId === uid);
+      const pendingCod = myDelivered
+        .filter(o => o.paymentMode === "COD" && !o.codSettled)
+        .reduce((s, o) => s + Number(o.total || 0), 0);
+      document.getElementById("kpiDelivered").textContent = myDelivered.length;
+      document.getElementById("kpiCod").textContent = formatINR(pendingCod);
+
+      // My active (locked by me & still valid, OR confirmed/picked_up by me)
+      const myActive = orders.filter(o =>
+        o.lockedByRiderId === uid &&
+        ["accepted", "ready", "coming_to_store", "picked_up"].includes(o.status) &&
+        (o.riderStatus === "confirmed" || o.riderStatus === "picked_up" || (o.riderStatus === "locked" && o.lockExpiresAt > now))
+      );
+
+      // Queue (searching, or locked by someone else while active, or expired lock)
+      const queue = orders.filter(o =>
+        ["accepted", "ready"].includes(o.status) &&
+        !(o.rejectedByRiders || []).includes(uid) &&
+        !myActive.some(m => m.id === o.id) &&
+        o.riderStatus !== "confirmed" && o.riderStatus !== "picked_up"
+      );
+
+      // Render My Active
+      const myBox = document.getElementById("myOrdersBox");
+      if (!myActive.length) {
+        myBox.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">Abhi aapka koi active delivery order nahi hai.</div>`;
+      } else {
+        myBox.innerHTML = myActive.map(o => {
+          const isHold = o.riderStatus === "locked";
+          const waComing = buildWaLink(settings.phone, `🛵 ${profile.name} (Delivery Boy): Coming at store to pick up Order ${o.orderNumber} (${o.customerName}).`);
+          const waDelivered = buildWaLink(settings.phone, `✅ ${profile.name} (Delivery Boy): Delivered Order ${o.orderNumber} to ${o.customerName}. ${o.paymentMode === "COD" ? "Cash Collected: " + formatINR(o.total) : "Prepaid UPI"}`);
+
+          return `
+            <div class="card my-active">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                <strong style="font-size:16px;">${escapeHtml(o.orderNumber)} · ${formatINR(o.total)}</strong>
+                <span class="badge ${isHold ? "b-amber" : "b-green"}">
+                  ${isHold ? `🔒 Hold: <span data-lock-timer="${o.lockExpiresAt}">${formatCountdown(o.lockExpiresAt - now)}</span>` : o.riderStatus === "picked_up" ? "🚀 Out for Delivery" : "🛵 Confirmed — Coming to Store"}
+                </span>
+              </div>
+
+              <div style="font-size:13px;line-height:1.5;">
+                <div><strong>Customer:</strong> ${escapeHtml(o.customerName)} · <a href="tel:${escapeHtml(o.customerPhone)}" style="color:var(--blue);font-weight:800;">📞 ${escapeHtml(o.customerPhone)}</a></div>
+                <div><strong>Drop Address:</strong> ${escapeHtml(o.address)}</div>
+                <div><strong>Payment:</strong> <span class="badge ${o.paymentMode === "COD" ? "b-orange" : "b-green"}">${o.paymentMode === "COD" ? `COLLECT ${formatINR(o.total)} CASH` : "PREPAID UPI"}</span></div>
+                <div style="margin-top:6px;background:#f8fafc;padding:8px;border-radius:9px;font-size:12.5px;">
+                  ${(o.items || []).map(i => `${i.qty}× ${escapeHtml(i.name)}`).join(" · ")}
+                </div>
+              </div>
+
+              ${isHold ? `
+                <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+                  <div style="font-size:12px;color:#92400e;font-weight:700;">⏳ Timer khatam hone se pehle confirm karein, warna order dusre riders ke liye khul jayega.</div>
+                  <button class="btn btn-green btn-full" data-confirm-coming="${o.id}">🛵 Coming at Store (Confirm Assignment)</button>
+                  <button class="btn btn-ghost btn-full" data-release="${o.id}">Release Lock</button>
+                </div>
+              ` : `
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:11px;">
+                  ${o.mapsUrl ? `<a href="${escapeHtml(o.mapsUrl)}" target="_blank" class="btn btn-blue" style="flex:1;">🗺️ Open Google Maps</a>` : ""}
+                  <a href="${waComing}" target="_blank" class="btn btn-ghost" style="flex:1;">💬 WhatsApp Staff</a>
+                </div>
+                ${o.riderStatus === "confirmed" ? `
+                  <button class="btn btn-primary btn-full" style="margin-top:8px;" data-picked="${o.id}">📦 Picked Up from Store — Start Delivery</button>
+                ` : ""}
+
+                <div class="pin-verify-box">
+                  <div style="font-size:12.5px;font-weight:800;color:#9a3412;">🔐 Customer Handover Verification</div>
+                  ${o.paymentMode === "COD" ? `
+                    <label style="display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;font-weight:700;cursor:pointer;">
+                      <input type="checkbox" id="cod_${o.id}" style="width:18px;height:18px;" />
+                      Confirmed: Collected ${formatINR(o.total)} Cash
+                    </label>` : ""}
+                  ${o.pinRequired ? `
+                    <div style="font-size:12px;color:var(--muted);margin-top:4px;">Customer ki screen par dikha 4-digit PIN puchein:</div>
+                    <input type="tel" maxlength="4" inputmode="numeric" class="pin-input" id="pin_${o.id}" placeholder="••••" />
+                  ` : ""}
+                  <button class="btn btn-green btn-full" data-deliver="${o.id}" data-wa-del="${escapeHtml(waDelivered)}">
+                    ✅ ${o.pinRequired ? "Verify PIN & Mark Delivered" : "Mark Delivered"}
+                  </button>
+                </div>
+              `}
+            </div>`;
+        }).join("");
+      }
+
+      // Render Queue
+      const qBox = document.getElementById("queueBox");
+      if (profile.online === false) {
+        qBox.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">Aap abhi Offline hain. Orders dekhne ke liye upar <strong>Online</strong> on karein.</div>`;
+      } else if (!queue.length) {
+        qBox.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">Abhi koi naya delivery order queue me nahi hai.</div>`;
+      } else {
+        const lockMin = Number(settings.riderLockMinutes || 3);
+        qBox.innerHTML = queue.map(o => {
+          const lockedByOther = o.riderStatus === "locked" && o.lockedByRiderId && o.lockedByRiderId !== uid && o.lockExpiresAt > now;
+          return `
+            <div class="card ${lockedByOther ? "locked-other" : ""}">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong>${escapeHtml(o.orderNumber)} · ${formatINR(o.total)} (${o.paymentMode})</strong>
+                <span class="badge ${lockedByOther ? "b-gray" : "b-orange"}">
+                  ${lockedByOther ? `🔒 Locked by ${escapeHtml(o.lockedByRiderName)} (<span data-lock-timer="${o.lockExpiresAt}">${formatCountdown(o.lockExpiresAt - now)}</span>)` : "🔔 Available Now"}
+                </span>
+              </div>
+              <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+                📍 ${escapeHtml(o.address)} · ${(o.items || []).length} item(s) · ${formatTime(o.createdAtMs)}
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-primary" style="flex:1;" data-lock-order="${o.id}" ${lockedByOther ? "disabled" : ""}>
+                  ${lockedByOther ? `🔒 Locked by ${escapeHtml(o.lockedByRiderName)}` : `✅ Accept & Lock (${lockMin}m Hold)`}
+                </button>
+                ${!lockedByOther ? `<button class="btn btn-red" data-reject-order="${o.id}">✕ Reject</button>` : ""}
+              </div>
+            </div>`;
+        }).join("");
+      }
+
+      // Bind handlers
+      document.querySelectorAll("[data-lock-order]").forEach(b => b.onclick = () => claimOrderLock(b.dataset.lockOrder));
+      document.querySelectorAll("[data-reject-order]").forEach(b => b.onclick = () => rejectDelivery(b.dataset.rejectOrder));
+      document.querySelectorAll("[data-confirm-coming]").forEach(b => b.onclick = () => confirmComingAtStore(b.dataset.confirmComing));
+      document.querySelectorAll("[data-release]").forEach(b => b.onclick = () => releaseMyLock(b.dataset.release));
+      document.querySelectorAll("[data-picked]").forEach(b => b.onclick = () => markPickedUp(b.dataset.picked));
+      document.querySelectorAll("[data-deliver]").forEach(b => b.onclick = () => verifyAndDeliver(b.dataset.deliver, b.dataset.waDel));
+    }
+
+    // ATOMIC FIRESTORE TRANSACTION — Prevents two riders from locking the same order!
+    async function claimOrderLock(orderId) {
+      const orderRef = doc(db, "stores", STORE_ID, "orders", orderId);
+      const lockMs = Number(settings.riderLockMinutes || 3) * 60 * 1000;
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(orderRef);
+          if (!snap.exists()) throw new Error("Order not found");
+          const d = snap.data();
+          const now = Date.now();
+          if (d.riderStatus === "confirmed" || d.riderStatus === "picked_up" || d.status === "completed") {
+            throw new Error("Order already assigned to another rider");
+          }
+          if (d.riderStatus === "locked" && d.lockedByRiderId && d.lockedByRiderId !== currentUser.uid && d.lockExpiresAt > now) {
+            throw new Error(`Already locked by ${d.lockedByRiderName}`);
+          }
+          tx.update(orderRef, {
+            riderStatus: "locked",
+            lockedByRiderId: currentUser.uid,
+            lockedByRiderName: profile.name || currentUser.email,
+            lockedByRiderPhone: profile.phone || "",
+            lockExpiresAt: now + lockMs,
+            updatedAt: serverTimestamp()
+          });
+        });
+        showToast(`Order locked for ${settings.riderLockMinutes || 3} minutes! Tap 'Coming at Store' to confirm.`, "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function rejectDelivery(orderId) {
+      await updateDoc(doc(db, "stores", STORE_ID, "orders", orderId), {
+        rejectedByRiders: arrayUnion(currentUser.uid)
+      });
+      showToast("Order skipped — remains open for other riders", "info");
+    }
+
+    async function confirmComingAtStore(orderId) {
+      await updateDoc(doc(db, "stores", STORE_ID, "orders", orderId), {
+        status: "coming_to_store",
+        riderStatus: "confirmed",
+        lockExpiresAt: null,
+        updatedAt: serverTimestamp()
+      });
+      showToast("Confirmed! Staff notified that you are coming to store.", "success");
+    }
+
+    async function releaseMyLock(orderId) {
+      await updateDoc(doc(db, "stores", STORE_ID, "orders", orderId), {
+        riderStatus: "searching",
+        lockedByRiderId: null,
+        lockedByRiderName: null,
+        lockedByRiderPhone: null,
+        lockExpiresAt: null,
+        updatedAt: serverTimestamp()
+      });
+      showToast("Lock released", "info");
+    }
+
+    async function markPickedUp(orderId) {
+      await updateDoc(doc(db, "stores", STORE_ID, "orders", orderId), {
+        status: "picked_up",
+        riderStatus: "picked_up",
+        updatedAt: serverTimestamp()
+      });
+      showToast("Status updated: Out for Delivery!", "success");
+    }
+
+    async function verifyAndDeliver(orderId, waDeliveredUrl) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+
+      if (o.paymentMode === "COD") {
+        const cb = document.getElementById("cod_" + orderId);
+        if (cb && !cb.checked) return showToast("Pehle Cash Collected checkbox tick karein!", "error");
+      }
+
+      if (o.pinRequired) {
+        const pinInput = document.getElementById("pin_" + orderId);
+        const entered = (pinInput?.value || "").trim();
+        if (entered.length !== 4) {
+          pinInput?.classList.add("shake");
+          setTimeout(() => pinInput?.classList.remove("shake"), 350);
+          return showToast("4-digit Delivery PIN enter karein", "error");
+        }
+        const computed = hashDeliveryPin(o.orderId || o.id, entered, o.pinSalt);
+        if (computed !== o.pinHash) {
+          pinInput?.classList.add("shake");
+          setTimeout(() => pinInput?.classList.remove("shake"), 350);
+          return showToast("❌ Galat PIN! Customer ki screen se sahi 4-digit PIN check karein.", "error");
+        }
+      }
+
+      await updateDoc(doc(db, "stores", STORE_ID, "orders", orderId), {
+        status: "completed",
+        riderStatus: "delivered",
+        paymentStatus: "paid",
+        pinVerified: !!o.pinRequired,
+        verificationMethod: o.pinRequired ? "pin" : "not_required",
+        deliveredAtMs: Date.now(),
+        updatedAt: serverTimestamp()
+      });
+      playAlertChime("success");
+      showToast(`✅ Order ${o.orderNumber} Verified & Completed!`, "success");
+      if (confirm("Delivery complete! Kya Staff ko WhatsApp confirmation bhi bhejna hai?")) {
+        window.open(waDeliveredUrl, "_blank");
+      }
+    }
+
+    // In-place 1-second timer update (never interrupts PIN typing!)
+    setInterval(() => {
+      const now = Date.now();
+      let expiredAny = false;
+      document.querySelectorAll("[data-lock-timer]").forEach(el => {
+        const exp = Number(el.dataset.lockTimer);
+        if (exp <= now) expiredAny = true;
+        else el.textContent = formatCountdown(exp - now);
+      });
+      if (expiredAny) renderRiderView();
+    }, 1000);
+  </script>
+</body>
+</html>

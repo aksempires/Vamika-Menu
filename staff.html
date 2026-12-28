@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Kitchen Panel — Vamika Order Desk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f4f1; --surface: #fff; --primary: #c2410c; --ink: #1e1612;
+      --muted: #6b5d55; --border: #e7ddd6; --green: #15803d; --blue: #1d4ed8; --red: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; }
+
+    /* Login */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .login-card {
+      background: #fff; width: 100%; max-width: 400px; border-radius: 22px; padding: 26px 22px;
+      border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(0,0,0,.08);
+    }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .field input { width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 11px; font-size: 14px; outline: none; }
+    .field input:focus { border-color: var(--primary); }
+    .btn {
+      padding: 10px 14px; border-radius: 11px; border: none; font-weight: 700; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-red { background: #fee2e2; color: var(--red); }
+    .btn-ghost { background: #f3ece7; color: var(--ink); }
+    .btn-full { width: 100%; padding: 13px; font-size: 14.5px; }
+
+    /* App */
+    header {
+      background: #1f1611; color: #fff; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .sound-bar {
+      background: #fef3c7; color: #92400e; padding: 10px 16px; font-size: 13px; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 14px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; }
+    .tab {
+      padding: 9px 15px; border-radius: 999px; background: #fff; border: 1.5px solid var(--border);
+      font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .orders-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 760px) { .orders-grid { grid-template-columns: 1fr 1fr; } }
+
+    .card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 15px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.04);
+    }
+    .card.urgent { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(194,65,12,.14); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .badge { font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; }
+    .b-orange { background: #ffedd5; color: #9a3412; }
+    .b-blue { background: #dbeafe; color: #1d4ed8; }
+    .b-green { background: #dcfce7; color: #15803d; }
+    .b-red { background: #fee2e2; color: #b91c1c; }
+    .b-amber { background: #fef3c7; color: #92400e; }
+
+    .items-box { background: #faf6f2; border-radius: 11px; padding: 9px 11px; margin: 9px 0; font-size: 13px; }
+    .rider-strip {
+      background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 11px; padding: 9px 11px;
+      margin: 9px 0; font-size: 12.5px; color: #0c4a6e;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .pin-chip {
+      background: #fff7ed; border: 1px dashed var(--primary); color: #9a3412;
+      padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- Login View -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div style="font-size:12px;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.6px;">Vamika Order Desk</div>
+      <h2 style="font-size:22px;font-weight:800;margin:4px 0 6px;">🍳 Staff / Kitchen Login</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:18px;">Sirf authorized cafe staff aur owner login kar sakte hain.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label>Staff Email</label>
+          <input type="email" id="emailInput" placeholder="kitchen@vamika.in" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="passInput" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="loginBtn">Login to Kitchen Panel</button>
+      </form>
+      <div id="loginErr" style="color:var(--red);font-size:12.5px;font-weight:600;margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- Main Staff App -->
+  <div id="appView" style="display:none;">
+    <header>
+      <div>
+        <div style="font-weight:800;font-size:16px;">🍳 Vamika — Staff Kitchen Panel</div>
+        <div style="font-size:11.5px;color:#fed7aa;" id="staffIdentity">Logged in</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-ghost" id="testSoundBtn" style="padding:7px 11px;font-size:12px;">🔔 Test Bell</button>
+        <button class="btn btn-red" id="logoutBtn" style="padding:7px 11px;font-size:12px;">Logout</button>
+      </div>
+    </header>
+
+    <div class="sound-bar" id="soundBar">
+      <span>🔊 Live order ring tone on karne ke liye ek baar tap karein.</span>
+      <button class="btn btn-primary" id="enableSoundBtn" style="padding:7px 12px;font-size:12px;">Enable Sound</button>
+    </div>
+
+    <div class="wrap">
+      <div class="tabs">
+        <button class="tab active" data-tab="new">🔔 New Orders (<span id="cntNew">0</span>)</button>
+        <button class="tab" data-tab="active">🔥 Active / Rider (<span id="cntActive">0</span>)</button>
+        <button class="tab" data-tab="done">✅ Completed (<span id="cntDone">0</span>)</button>
+      </div>
+      <div class="orders-grid" id="ordersGrid"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      db, auth, STORE_ID, BOOTSTRAP_OWNER_EMAIL,
+      formatINR, formatTime, formatCountdown, buildWaLink,
+      unlockAudio, playAlertChime, escapeHtml, showToast, showConfigWarningIfNeeded
+    } from "./firebase-config.js";
+    import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import {
+      collection, doc, getDoc, onSnapshot, updateDoc, serverTimestamp, query, orderBy, limit
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    showConfigWarningIfNeeded();
+
+    let currentUser = null;
+    let currentProfile = null;
+    let orders = [];
+    let activeTab = "new";
+    let ordersUnsub = null;
+    let knownPlacedIds = new Set();
+    let knownComingIds = new Set();
+    let initialLoadDone = false;
+    let revealedPins = {};
+
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("loginErr");
+      errEl.textContent = "";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("emailInput").value.trim(),
+          document.getElementById("passInput").value
+        );
+      } catch (err) {
+        errEl.textContent = "Login failed: " + err.message;
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+    document.getElementById("enableSoundBtn").onclick = () => {
+      unlockAudio();
+      playAlertChime("success");
+      document.getElementById("soundBar").style.display = "none";
+      showToast("Live kitchen ring enabled!", "success");
+    };
+    document.getElementById("testSoundBtn").onclick = () => { unlockAudio(); playAlertChime("new"); };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        if (ordersUnsub) { ordersUnsub(); ordersUnsub = null; }
+        document.getElementById("loginView").style.display = "flex";
+        document.getElementById("appView").style.display = "none";
+        return;
+      }
+      const profSnap = await getDoc(doc(db, "stores", STORE_ID, "users", user.uid));
+      const prof = profSnap.exists() ? profSnap.data() : null;
+      const isBootstrapOwner = user.email?.toLowerCase() === BOOTSTRAP_OWNER_EMAIL.toLowerCase();
+
+      if (!isBootstrapOwner && (!prof || !["staff", "owner"].includes(prof.role) || prof.active === false)) {
+        await signOut(auth);
+        document.getElementById("loginErr").textContent = "Access denied: Aapke account ko Staff/Owner role nahi mila hai.";
+        return;
+      }
+
+      currentUser = user;
+      currentProfile = prof || { name: "Owner", role: "owner" };
+      document.getElementById("staffIdentity").textContent = `${currentProfile.name} (${currentProfile.role.toUpperCase()}) · ${user.email}`;
+      document.getElementById("loginView").style.display = "none";
+      document.getElementById("appView").style.display = "block";
+      startOrdersListener();
+    });
+
+    function startOrdersListener() {
+      if (ordersUnsub) ordersUnsub();
+      const q = query(collection(db, "stores", STORE_ID, "orders"), orderBy("createdAtMs", "desc"), limit(80));
+      ordersUnsub = onSnapshot(q, (snap) => {
+        orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        if (initialLoadDone) {
+          for (const o of orders) {
+            if (o.status === "placed" && !knownPlacedIds.has(o.id)) {
+              playAlertChime("new");
+              showToast(`🔔 New Order ${o.orderNumber} (${formatINR(o.total)})!`, "info");
+            }
+            if (o.status === "coming_to_store" && !knownComingIds.has(o.id)) {
+              playAlertChime("rider");
+              showToast(`🛵 ${o.lockedByRiderName} is coming at store for ${o.orderNumber}!`, "success");
+            }
+          }
+        }
+        knownPlacedIds = new Set(orders.filter(o => o.status === "placed").map(o => o.id));
+        knownComingIds = new Set(orders.filter(o => o.status === "coming_to_store").map(o => o.id));
+        initialLoadDone = true;
+        renderOrders();
+      }, (err) => showToast("Sync error: " + err.message, "error"));
+    }
+
+    document.querySelectorAll(".tab").forEach(t => {
+      t.onclick = () => {
+        activeTab = t.dataset.tab;
+        document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === activeTab));
+        renderOrders();
+      };
+    });
+
+    function renderOrders() {
+      const newOrders = orders.filter(o => o.status === "placed");
+      const activeOrders = orders.filter(o => ["accepted", "ready", "coming_to_store", "picked_up"].includes(o.status));
+      const doneOrders = orders.filter(o => ["completed", "rejected"].includes(o.status));
+
+      document.getElementById("cntNew").textContent = newOrders.length;
+      document.getElementById("cntActive").textContent = activeOrders.length;
+      document.getElementById("cntDone").textContent = doneOrders.length;
+
+      const list = activeTab === "new" ? newOrders : activeTab === "active" ? activeOrders : doneOrders;
+      const grid = document.getElementById("ordersGrid");
+
+      if (!list.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);background:#fff;border-radius:16px;border:1px solid var(--border);">Is tab me koi order nahi hai.</div>`;
+        return;
+      }
+
+      const now = Date.now();
+      grid.innerHTML = list.map(o => {
+        const isLockedActive = o.riderStatus === "locked" && o.lockExpiresAt && o.lockExpiresAt > now;
+        let riderStrip = "";
+        if (o.orderType === "delivery" && o.status !== "placed" && o.status !== "rejected") {
+          if (o.status === "completed") {
+            riderStrip = `<div class="rider-strip" style="background:#f0fdf4;border-color:#bbf7d0;color:#166534;">
+              ✅ Delivered by <strong>${escapeHtml(o.lockedByRiderName || "Staff")}</strong> · ${o.verificationMethod === "pin" ? "🔐 PIN Verified" : o.verificationMethod === "staff_override" ? "🛡️ Staff Override" : "Completed"}
+            </div>`;
+          } else if (o.riderStatus === "confirmed" || o.riderStatus === "picked_up") {
+            const waRider = o.lockedByRiderPhone ? buildWaLink(o.lockedByRiderPhone, `Order ${o.orderNumber} (${o.customerName}) is ready at counter! Drop: ${o.mapsUrl || o.address}`) : "";
+            riderStrip = `<div class="rider-strip" style="background:#dcfce7;border-color:#86efac;color:#14532d;">
+              🛵 <strong>${escapeHtml(o.lockedByRiderName)}</strong> — ${o.riderStatus === "picked_up" ? "Out for Delivery" : "Coming at Store (Confirmed)"}
+              ${waRider ? `<br/><a href="${waRider}" target="_blank" style="color:#15803d;font-weight:800;font-size:12px;">📲 WhatsApp Rider</a>` : ""}
+            </div>`;
+          } else if (isLockedActive) {
+            riderStrip = `<div class="rider-strip" style="background:#fef3c7;border-color:#fcd34d;color:#92400e;">
+              🔒 Hold Locked by <strong>${escapeHtml(o.lockedByRiderName)}</strong> · <strong data-lock-timer="${o.lockExpiresAt}">${formatCountdown(o.lockExpiresAt - now)}</strong> left to confirm
+              <button class="btn btn-ghost" data-unlock="${o.id}" style="margin-left:8px;padding:3px 8px;font-size:11px;">Release Lock</button>
+            </div>`;
+          } else {
+            riderStrip = `<div class="rider-strip">🔍 <strong>Broadcasted to All Riders</strong> — Waiting for a delivery boy to accept...</div>`;
+          }
+        }
+
+        const pinRevealed = revealedPins[o.id];
+        const pinBackupHtml = (o.orderType === "delivery" && o.pinRequired && o.status !== "completed" && o.status !== "rejected")
+          ? `<button class="pin-chip" data-reveal-pin="${o.id}">${pinRevealed ? `🔐 PIN: ${pinRevealed}` : "🔐 Reveal Delivery PIN"}</button>`
+          : "";
+
+        return `
+          <div class="card ${o.status === "placed" ? "urgent" : ""}">
+            <div class="card-top">
+              <div>
+                <div style="font-size:16px;font-weight:800;">${escapeHtml(o.orderNumber)} · ${formatINR(o.total)}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+                  ${formatTime(o.createdAtMs)} · <strong>${o.orderType.toUpperCase()}</strong> ${o.tableNo ? `(Table ${escapeHtml(o.tableNo)})` : ""} · ${o.paymentMode} ${o.upiRef ? `(Ref: ${escapeHtml(o.upiRef)})` : ""}
+                </div>
+              </div>
+              <span class="badge ${o.status === "placed" ? "b-orange" : o.status === "completed" ? "b-green" : o.status === "rejected" ? "b-red" : "b-blue"}">
+                ${escapeHtml(o.status.replace(/_/g, " ").toUpperCase())}
+              </span>
+            </div>
+
+            <div style="font-size:13px;">
+              <strong>${escapeHtml(o.customerName)}</strong> · <a href="tel:${escapeHtml(o.customerPhone)}" style="color:var(--blue);font-weight:700;">${escapeHtml(o.customerPhone)}</a>
+              ${o.address ? `<div style="font-size:12px;color:var(--muted);margin-top:3px;">📍 ${escapeHtml(o.address)} ${o.mapsUrl ? `<a href="${escapeHtml(o.mapsUrl)}" target="_blank" style="color:var(--primary);font-weight:700;">(Map)</a>` : ""}</div>` : ""}
+            </div>
+
+            <div class="items-box">
+              ${(o.items || []).map(i => `<div><strong>${i.qty}×</strong> ${escapeHtml(i.name)} <span style="float:right;">${formatINR(i.price * i.qty)}</span></div>`).join("")}
+            </div>
+
+            ${riderStrip}
+
+            <div class="actions">
+              ${o.status === "placed" ? `
+                <button class="btn btn-green" data-accept="${o.id}">${o.orderType === "delivery" ? "✅ Accept & Notify Riders" : "✅ Accept Order"}</button>
+                <button class="btn btn-red" data-reject="${o.id}">✕ Reject</button>
+              ` : ""}
+
+              ${o.status === "accepted" ? `
+                <button class="btn btn-blue" data-ready="${o.id}">🍳 Mark Food Ready</button>
+              ` : ""}
+
+              ${(o.orderType !== "delivery" && ["accepted", "ready"].includes(o.status)) ? `
+                <button class="btn btn-green" data-complete-direct="${o.id}">✅ Mark Served / Picked Up</button>
+              ` : ""}
+
+              ${pinBackupHtml}
+
+              ${(o.orderType === "delivery" && ["accepted", "ready", "coming_to_store", "picked_up"].includes(o.status)) ? `
+                <button class="btn btn-ghost" data-override="${o.id}">🛡️ Staff Override</button>
+              ` : ""}
+            </div>
+          </div>`;
+      }).join("");
+
+      // Bind actions
+      grid.querySelectorAll("[data-accept]").forEach(b => b.onclick = () => acceptOrder(b.dataset.accept));
+      grid.querySelectorAll("[data-reject]").forEach(b => b.onclick = () => rejectOrder(b.dataset.reject));
+      grid.querySelectorAll("[data-ready]").forEach(b => b.onclick = () => markReady(b.dataset.ready));
+      grid.querySelectorAll("[data-complete-direct]").forEach(b => b.onclick = () => completeDirect(b.dataset.completeDirect));
+      grid.querySelectorAll("[data-unlock]").forEach(b => b.onclick = () => releaseRiderLock(b.dataset.unlock));
+      grid.querySelectorAll("[data-reveal-pin]").forEach(b => b.onclick = () => revealPin(b.dataset.revealPin));
+      grid.querySelectorAll("[data-override]").forEach(b => b.onclick = () => staffOverride(b.dataset.override));
+    }
+
+    async function acceptOrder(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      await updateDoc(doc(db, "stores", STORE_ID, "orders", id), {
+        status: "accepted",
+        riderStatus: o.orderType === "delivery" ? "searching" : "none",
+        updatedAt: serverTimestamp()
+      });
+      showToast(o.orderType === "delivery" ? "Order accepted & riders notified!" : "Order accepted!", "success");
+    }
+
+    async function rejectOrder(id) {
+      const reason = prompt("Rejection reason (e.g. Item out of stock / Area too far):", "Item currently unavailable");
+      if (reason === null) return;
+      await updateDoc(doc(db, "stores", STORE_ID, "orders", id), {
+        status: "rejected",
+        rejectReason: reason,
+        updatedAt: serverTimestamp()
+      });
+      showToast("Order rejected", "info");
+    }
+
+    async function markReady(id) {
+      await updateDoc(doc(db, "stores", STORE_ID, "orders", id), {
+        status: "ready",
+        updatedAt: serverTimestamp()
+      });
+      showToast("Marked Food Ready!", "success");
+    }
+
+    async function completeDirect(id) {
+      await updateDoc(doc(db, "stores", STORE_ID, "orders", id), {
+        status: "completed",
+        paymentStatus: "paid",
+        verificationMethod: "not_required",
+        updatedAt: serverTimestamp()
+      });
+      showToast("Order marked completed!", "success");
+    }
+
+    async function releaseRiderLock(id) {
+      await updateDoc(doc(db, "stores", STORE_ID, "orders", id), {
+        riderStatus: "searching",
+        lockedByRiderId: null,
+        lockedByRiderName: null,
+        lockedByRiderPhone: null,
+        lockExpiresAt: null,
+        updatedAt: serverTimestamp()
+      });
+      showToast("Rider lock released — open for all riders again", "info");
+    }
+
+    async function revealPin(id) {
+      try {
+        const snap = await getDoc(doc(db, "stores", STORE_ID, "orders", id, "secret", "pin"));
+        if (snap.exists()) {
+          revealedPins[id] = snap.data().pin;
+          renderOrders();
+        } else {
+          showToast("PIN record not found", "error");
+        }
+      } catch (e) {
+        showToast("Unable to read PIN: " + e.message, "error");
+      }
+    }
+
+    async function staffOverride(id) {
+      const reason = prompt("Staff Override Reason (Customer phone verify karne ke baad hi use karein):", "Verified on phone call with customer");
+      if (!reason) return;
+      await updateDoc(doc(db, "stores", STORE_ID, "orders", id), {
+        status: "completed",
+        riderStatus: "delivered",
+        paymentStatus: "paid",
+        pinVerified: false,
+        verificationMethod: "staff_override",
+        overrideReason: reason,
+        overrideBy: currentProfile.name || currentUser.email,
+        updatedAt: serverTimestamp()
+      });
+      showToast("Order completed via Staff Override (logged)", "success");
+    }
+
+    // In-place 1-second timer update (no DOM rebuild, zero flicker)
+    setInterval(() => {
+      const now = Date.now();
+      let needRerender = false;
+      document.querySelectorAll("[data-lock-timer]").forEach(el => {
+        const exp = Number(el.dataset.lockTimer);
+        if (exp <= now) needRerender = true;
+        else el.textContent = formatCountdown(exp - now);
+      });
+      if (needRerender) renderOrders();
+    }, 1000);
+  </script>
+</body>
+</html>

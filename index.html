@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Vamika Cake & Fast Food — Online Order</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fdf8f4;
+      --surface: #ffffff;
+      --primary: #c2410c;
+      --primary-dark: #9a3412;
+      --primary-soft: #ffedd5;
+      --accent: #d97706;
+      --ink: #1f1611;
+      --muted: #6b5b52;
+      --border: #ecdcd1;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --red: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg); color: var(--ink); padding-bottom: 110px; }
+    header {
+      background: linear-gradient(135deg, #2b1810 0%, #5c2412 60%, #9a3412 100%);
+      color: #fff; padding: 18px 16px 22px; border-bottom-left-radius: 22px; border-bottom-right-radius: 22px;
+      box-shadow: 0 8px 24px rgba(43,24,16,.18);
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .brand-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .brand-title { font-size: 21px; font-weight: 800; letter-spacing: -.3px; }
+    .brand-sub { font-size: 12.5px; color: #fed7aa; margin-top: 3px; }
+    .status-pill {
+      font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+      white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill-open { background: #16a34a; color: #fff; }
+    .pill-closed { background: #dc2626; color: #fff; }
+    .table-chip {
+      display: inline-block; margin-top: 10px; background: rgba(255,255,255,.16);
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fef3c7;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+
+    /* Tracking Card */
+    .track-card {
+      background: #fff; border: 2px solid var(--primary); border-radius: 18px;
+      padding: 16px; margin-bottom: 16px; box-shadow: 0 8px 22px rgba(194,65,12,.1);
+    }
+    .track-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .track-id { font-weight: 800; font-size: 15px; color: var(--primary-dark); }
+    .badge { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .b-orange { background: #ffedd5; color: #9a3412; }
+    .b-blue { background: #dbeafe; color: #1d4ed8; }
+    .b-green { background: #dcfce7; color: #15803d; }
+    .b-red { background: #fee2e2; color: #b91c1c; }
+
+    .stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 14px 0; }
+    .step { text-align: center; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .step .dot {
+      width: 24px; height: 24px; border-radius: 50%; margin: 0 auto 5px;
+      background: #eee; color: #999; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;
+    }
+    .step.done .dot { background: var(--green); color: #fff; }
+    .step.active .dot { background: var(--primary); color: #fff; box-shadow: 0 0 0 4px var(--primary-soft); }
+    .step.done, .step.active { color: var(--ink); }
+
+    .pin-box {
+      background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 1.5px dashed var(--primary);
+      border-radius: 14px; padding: 12px; text-align: center; margin-top: 10px;
+    }
+    .pin-label { font-size: 11.5px; font-weight: 700; color: var(--primary-dark); text-transform: uppercase; letter-spacing: .5px; }
+    .pin-digits { display: flex; justify-content: center; gap: 8px; margin: 8px 0 6px; }
+    .pin-digit {
+      width: 40px; height: 46px; background: #fff; border: 2px solid var(--primary); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: var(--ink);
+    }
+    .pin-note { font-size: 11.5px; color: var(--muted); }
+
+    /* Search & Categories */
+    .search-box {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 14px;
+      font-size: 14px; background: #fff; outline: none; margin-bottom: 10px;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .cat-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: #fff;
+      font-size: 12.5px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap;
+    }
+    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Menu Grid */
+    .menu-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 8px; }
+    @media (min-width: 600px) { .menu-grid { grid-template-columns: 1fr 1fr; } }
+    .item-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      transition: transform .12s;
+    }
+    .item-card.oos { opacity: .55; background: #f8f5f2; }
+    .veg-icon {
+      display: inline-flex; width: 14px; height: 14px; border: 1.5px solid #15803d; border-radius: 3px;
+      align-items: center; justify-content: center; margin-right: 5px; vertical-align: middle;
+    }
+    .veg-icon::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #15803d; }
+    .item-name { font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+    .item-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .item-price { font-size: 15px; font-weight: 800; color: var(--primary-dark); margin-top: 6px; }
+    .pop-tag { font-size: 10px; font-weight: 800; background: #fef3c7; color: #b45309; padding: 2px 7px; border-radius: 6px; margin-left: 4px; }
+
+    .add-btn {
+      background: var(--primary-soft); color: var(--primary-dark); border: 1.5px solid var(--primary);
+      padding: 7px 16px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .qty-ctrl {
+      display: inline-flex; align-items: center; background: var(--primary); color: #fff;
+      border-radius: 10px; overflow: hidden;
+    }
+    .qty-ctrl button {
+      background: transparent; color: #fff; border: none; width: 30px; height: 32px;
+      font-size: 16px; font-weight: 800; cursor: pointer;
+    }
+    .qty-ctrl span { min-width: 24px; text-align: center; font-weight: 800; font-size: 13.5px; }
+
+    /* Floating Cart Bar */
+    .cart-bar {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 28px); max-width: 692px; background: var(--ink); color: #fff;
+      border-radius: 16px; padding: 13px 16px; display: none; justify-content: space-between; align-items: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,.3); z-index: 50; cursor: pointer;
+    }
+    .cart-bar.show { display: flex; }
+    .cart-bar-cta { background: var(--primary); color: #fff; padding: 8px 16px; border-radius: 10px; font-weight: 800; font-size: 13.5px; }
+
+    /* Checkout Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,10,8,.62); z-index: 100;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+      border-top-left-radius: 24px; border-top-right-radius: 24px; padding: 20px 18px 26px;
+    }
+    @media (min-width: 600px) {
+      .modal-bg { align-items: center; padding: 16px; }
+      .modal { border-radius: 22px; }
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .close-btn { background: #f3ece7; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field textarea {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 14px; outline: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--primary); }
+    .type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .type-opt {
+      padding: 10px 6px; border: 1.5px solid var(--border); border-radius: 12px; text-align: center;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; background: #fff;
+    }
+    .type-opt.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+    .gps-btn {
+      width: 100%; padding: 10px; border-radius: 11px; border: 1.5px dashed var(--primary);
+      background: #fff7ed; color: var(--primary-dark); font-weight: 700; font-size: 13px; cursor: pointer; margin-bottom: 8px;
+    }
+    .upi-box {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px;
+      text-align: center; margin-bottom: 12px;
+    }
+    .upi-qr { width: 150px; height: 150px; margin: 8px auto; display: block; border-radius: 10px; border: 1px solid #e2e8f0; background: #fff; padding: 4px; }
+    .bill-box { background: #fdf8f4; border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin: 12px 0; font-size: 13.5px; }
+    .bill-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+    .bill-total { font-size: 16px; font-weight: 800; border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 6px; }
+    .primary-btn {
+      width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none;
+      border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer;
+    }
+    .primary-btn:disabled { opacity: .6; cursor: not-allowed; }
+    .small-btn {
+      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border); background: #fff;
+      font-size: 12px; font-weight: 700; cursor: pointer; color: var(--ink);
+    }
+
+    footer {
+      text-align: center; padding: 26px 14px 10px; font-size: 12px; color: var(--muted);
+    }
+    footer a { color: var(--primary-dark); font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand-row">
+        <div>
+          <div class="brand-title" id="storeName">Vamika Cake & Fast Food</div>
+          <div class="brand-sub" id="storeAddress">Main Market, Govindgarh, Rewa, MP 486550</div>
+        </div>
+        <span class="status-pill pill-open" id="openPill">● Open Now</span>
+      </div>
+      <div id="tableBanner"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Live Active Order Tracking -->
+    <div id="trackingContainer"></div>
+
+    <!-- Search & Categories -->
+    <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search cake, pizza, burger, shake..." />
+    <div class="cat-bar" id="catBar"></div>
+
+    <!-- Menu Grid -->
+    <div id="menuStatus" style="text-align:center;padding:24px;color:var(--muted);font-size:13.5px;">Loading live menu...</div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </main>
+
+  <footer>
+    <div>Crafted by <a href="https://aksempires.github.io/Kreon/" target="_blank" rel="noopener">Kreon</a></div>
+    <div style="margin-top:3px;font-size:11px;opacity:.85;">AKS TECHNOLOGY | An AKS EMPIRE Venture</div>
+  </footer>
+
+  <!-- Floating Cart Bar -->
+  <div class="cart-bar" id="cartBar">
+    <div>
+      <div style="font-size:12px;color:#fed7aa;font-weight:600;" id="cartSummaryTop">0 Items</div>
+      <div style="font-size:16px;font-weight:800;" id="cartSummaryPrice">₹0</div>
+    </div>
+    <div class="cart-bar-cta">Checkout →</div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal-bg" id="checkoutModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="font-size:18px;font-weight:800;">Complete Your Order</h3>
+        <button class="close-btn" id="closeModal">×</button>
+      </div>
+
+      <div id="cartItemsList" style="margin-bottom:12px;"></div>
+
+      <div class="type-grid">
+        <button type="button" class="type-opt active" data-type="delivery">🛵 Delivery</button>
+        <button type="button" class="type-opt" data-type="pickup">🛍️ Pickup</button>
+        <button type="button" class="type-opt" data-type="dinein">🍽️ Dine-In</button>
+      </div>
+
+      <div class="field">
+        <label>Your Name *</label>
+        <input type="text" id="custName" placeholder="e.g. Amit Sharma" />
+      </div>
+      <div class="field">
+        <label>Mobile / WhatsApp Number *</label>
+        <input type="tel" id="custPhone" maxlength="10" placeholder="10-digit mobile number" />
+      </div>
+
+      <div id="deliveryFields">
+        <button type="button" class="gps-btn" id="gpsBtn">📍 Use My Current GPS Location (Recommended)</button>
+        <div id="gpsStatus" style="font-size:11.5px;color:var(--green);font-weight:600;margin-bottom:8px;display:none;"></div>
+        <div class="field">
+          <label>Delivery Address / Landmark *</label>
+          <textarea id="custAddress" rows="2" placeholder="Ward no., house/shop name, nearby landmark..."></textarea>
+        </div>
+      </div>
+
+      <div id="dineinFields" style="display:none;">
+        <div class="field">
+          <label>Table Number *</label>
+          <input type="text" id="tableNoInput" placeholder="e.g. Table 2" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Payment Method</label>
+        <div class="type-grid" style="grid-template-columns:1fr 1fr;margin-bottom:0;">
+          <button type="button" class="type-opt active" data-pay="COD">💵 Cash on Delivery</button>
+          <button type="button" class="type-opt" data-pay="UPI">📲 UPI Payment</button>
+        </div>
+      </div>
+
+      <div id="upiSection" class="upi-box" style="display:none;">
+        <div style="font-size:12.5px;font-weight:700;">Scan QR or Copy UPI ID to Pay <span id="upiAmtLabel">₹0</span></div>
+        <img id="upiQrImg" class="upi-qr" alt="UPI QR" />
+        <div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px;">
+          <code id="upiIdText" style="background:#fff;padding:5px 10px;border-radius:8px;border:1px solid #cbd5e1;font-weight:700;">vamika@upi</code>
+          <button type="button" class="small-btn" id="copyUpiBtn">📋 Copy</button>
+        </div>
+        <input type="text" id="upiRefInput" placeholder="Optional: Last 4 digits of UPI UTR / Ref" style="width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;" />
+      </div>
+
+      <div class="bill-box" id="billSummary"></div>
+
+      <button type="button" class="primary-btn" id="placeOrderBtn">Place Order Now</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      db, STORE_ID, DEFAULT_SETTINGS,
+      hashDeliveryPin, generatePinAndSalt, formatINR, formatTime,
+      buildWaLink, escapeHtml, showToast, showConfigWarningIfNeeded
+    } from "./firebase-config.js";
+    import {
+      collection, doc, onSnapshot, setDoc, serverTimestamp, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    showConfigWarningIfNeeded();
+
+    const params = new URLSearchParams(location.search);
+    const urlTable = params.get("table");
+
+    let settings = { ...DEFAULT_SETTINGS };
+    let menu = [];
+    let cart = {};
+    let activeCategory = "All";
+    let orderType = urlTable ? "dinein" : "delivery";
+    let paymentMode = "COD";
+    let gpsCoords = null;
+    let trackedOrderUnsub = null;
+
+    if (urlTable) {
+      document.getElementById("tableBanner").innerHTML = `<span class="table-chip">🍽️ Ordering for Table ${escapeHtml(urlTable)}</span>`;
+      document.getElementById("tableNoInput").value = urlTable;
+    }
+
+    // Restore customer contact details
+    try {
+      const savedCust = JSON.parse(localStorage.getItem("vmk_cust_info") || "{}");
+      if (savedCust.name) document.getElementById("custName").value = savedCust.name;
+      if (savedCust.phone) document.getElementById("custPhone").value = savedCust.phone;
+      if (savedCust.address) document.getElementById("custAddress").value = savedCust.address;
+    } catch {}
+
+    // Live Store Settings
+    onSnapshot(doc(db, "stores", STORE_ID, "settings", "config"), (snap) => {
+      if (snap.exists()) settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+      document.getElementById("storeName").textContent = settings.storeName;
+      document.getElementById("storeAddress").textContent = settings.address;
+      const pill = document.getElementById("openPill");
+      pill.textContent = settings.isOpen ? "● Open Now" : "● Currently Closed";
+      pill.className = "status-pill " + (settings.isOpen ? "pill-open" : "pill-closed");
+      document.getElementById("upiIdText").textContent = settings.upiId;
+      updateBill();
+    });
+
+    // Live Menu
+    onSnapshot(collection(db, "stores", STORE_ID, "menu"), (snap) => {
+      menu = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.sortOrder || 99) - (b.sortOrder || 99) || a.name.localeCompare(b.name));
+      document.getElementById("menuStatus").style.display = menu.length ? "none" : "block";
+      if (!menu.length) {
+        document.getElementById("menuStatus").textContent = "Menu abhi load nahi hua hai. Owner Admin panel me 'Seed Default Menu' par click karein.";
+      }
+      renderCategories();
+      renderMenu();
+    }, (err) => {
+      document.getElementById("menuStatus").textContent = "Menu load error: " + err.message;
+    });
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(menu.map(i => i.category || "Other"))];
+      const bar = document.getElementById("catBar");
+      bar.innerHTML = cats.map(c =>
+        `<button class="cat-btn ${c === activeCategory ? "active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+      ).join("");
+      bar.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.onclick = () => { activeCategory = btn.dataset.cat; renderCategories(); renderMenu(); };
+      });
+    }
+
+    function renderMenu() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = menu.filter(item => {
+        const matchCat = activeCategory === "All" || item.category === activeCategory;
+        const matchQ = !q || item.name.toLowerCase().includes(q) || (item.category || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      const grid = document.getElementById("menuGrid");
+      grid.innerHTML = filtered.map(item => {
+        const qty = cart[item.id] || 0;
+        const disabled = item.inStock === false || !settings.isOpen;
+        return `
+          <div class="item-card ${item.inStock === false ? "oos" : ""}">
+            <div style="flex:1;min-width:0;">
+              <div class="item-name">
+                <span class="veg-icon"></span>${escapeHtml(item.name)}
+                ${item.popular ? `<span class="pop-tag">★ Popular</span>` : ""}
+              </div>
+              <div class="item-meta">${escapeHtml(item.category || "")}${item.inStock === false ? " · Out of Stock" : ""}</div>
+              <div class="item-price">${formatINR(item.price)}</div>
+            </div>
+            <div>
+              ${disabled
+                ? `<span style="font-size:11.5px;font-weight:700;color:var(--muted);">${item.inStock === false ? "Sold Out" : "Closed"}</span>`
+                : qty > 0
+                  ? `<div class="qty-ctrl">
+                       <button data-dec="${item.id}">−</button>
+                       <span>${qty}</span>
+                       <button data-inc="${item.id}">+</button>
+                     </div>`
+                  : `<button class="add-btn" data-inc="${item.id}">+ ADD</button>`
+              }
+            </div>
+          </div>`;
+      }).join("");
+
+      grid.querySelectorAll("[data-inc]").forEach(b => b.onclick = () => changeQty(b.dataset.inc, 1));
+      grid.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => changeQty(b.dataset.dec, -1));
+    }
+
+    function changeQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderMenu();
+      updateCartBar();
+    }
+
+    function getCartItems() {
+      return Object.entries(cart).map(([id, qty]) => {
+        const item = menu.find(m => m.id === id);
+        return item ? { id: item.id, name: item.name, price: Number(item.price), qty } : null;
+      }).filter(Boolean);
+    }
+
+    function updateCartBar() {
+      const items = getCartItems();
+      const count = items.reduce((s, i) => s + i.qty, 0);
+      const sub = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const bar = document.getElementById("cartBar");
+      bar.classList.toggle("show", count > 0);
+      document.getElementById("cartSummaryTop").textContent = `${count} Item${count > 1 ? "s" : ""} in Cart`;
+      document.getElementById("cartSummaryPrice").textContent = formatINR(sub);
+    }
+
+    function updateBill() {
+      const items = getCartItems();
+      const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const isFreeDel = subtotal >= Number(settings.freeDeliveryAbove || 99999);
+      const deliveryFee = orderType === "delivery" ? (isFreeDel ? 0 : Number(settings.deliveryFee || 0)) : 0;
+      const total = subtotal + deliveryFee;
+
+      document.getElementById("cartItemsList").innerHTML = items.map(i => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f1e6de;font-size:13.5px;">
+          <span><strong>${i.qty}×</strong> ${escapeHtml(i.name)}</span>
+          <span style="font-weight:700;">${formatINR(i.price * i.qty)}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("billSummary").innerHTML = `
+        <div class="bill-row"><span>Items Subtotal</span><span>${formatINR(subtotal)}</span></div>
+        ${orderType === "delivery" ? `<div class="bill-row"><span>Delivery Fee ${isFreeDel ? "(Free above " + formatINR(settings.freeDeliveryAbove) + ")" : ""}</span><span>${deliveryFee ? formatINR(deliveryFee) : "FREE"}</span></div>` : ""}
+        <div class="bill-row bill-total"><span>Total Payable</span><span>${formatINR(total)}</span></div>
+      `;
+
+      document.getElementById("upiAmtLabel").textContent = formatINR(total);
+      const upiUri = `upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=${encodeURIComponent(settings.storeName)}&am=${total}&cu=INR`;
+      document.getElementById("upiQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUri)}`;
+
+      return { items, subtotal, deliveryFee, total };
+    }
+
+    document.getElementById("searchInput").oninput = renderMenu;
+
+    // Modal controls
+    const modal = document.getElementById("checkoutModal");
+    document.getElementById("cartBar").onclick = () => {
+      syncOrderTypeUI();
+      updateBill();
+      modal.classList.add("open");
+    };
+    document.getElementById("closeModal").onclick = () => modal.classList.remove("open");
+
+    function syncOrderTypeUI() {
+      document.querySelectorAll("[data-type]").forEach(b => b.classList.toggle("active", b.dataset.type === orderType));
+      document.getElementById("deliveryFields").style.display = orderType === "delivery" ? "block" : "none";
+      document.getElementById("dineinFields").style.display = orderType === "dinein" ? "block" : "none";
+      updateBill();
+    }
+    document.querySelectorAll("[data-type]").forEach(b => {
+      b.onclick = () => { orderType = b.dataset.type; syncOrderTypeUI(); };
+    });
+
+    document.querySelectorAll("[data-pay]").forEach(b => {
+      b.onclick = () => {
+        paymentMode = b.dataset.pay;
+        document.querySelectorAll("[data-pay]").forEach(x => x.classList.toggle("active", x.dataset.pay === paymentMode));
+        document.getElementById("upiSection").style.display = paymentMode === "UPI" ? "block" : "none";
+      };
+    });
+
+    document.getElementById("copyUpiBtn").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(settings.upiId);
+        showToast("UPI ID copied: " + settings.upiId, "success");
+      } catch { showToast("Copy failed, please copy manually", "error"); }
+    };
+
+    document.getElementById("gpsBtn").onclick = () => {
+      if (!navigator.geolocation) return showToast("GPS not supported in this browser", "error");
+      const btn = document.getElementById("gpsBtn");
+      btn.textContent = "⏳ Capturing GPS location...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          gpsCoords = { lat: Number(pos.coords.latitude.toFixed(6)), lng: Number(pos.coords.longitude.toFixed(6)) };
+          btn.textContent = "✅ GPS Location Captured";
+          const st = document.getElementById("gpsStatus");
+          st.style.display = "block";
+          st.textContent = `Pinned: ${gpsCoords.lat}, ${gpsCoords.lng}`;
+          showToast("Location pinned for accurate delivery!", "success");
+        },
+        () => {
+          btn.textContent = "📍 Use My Current GPS Location";
+          showToast("Location permission denied — please type full address", "error");
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    };
+
+    // Place Order
+    document.getElementById("placeOrderBtn").onclick = async () => {
+      if (!settings.isOpen) return showToast("Store is currently closed", "error");
+      const { items, subtotal, deliveryFee, total } = updateBill();
+      if (!items.length) return showToast("Your cart is empty", "error");
+
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.replace(/\D/g, "");
+      const address = document.getElementById("custAddress").value.trim();
+      const tableNo = document.getElementById("tableNoInput").value.trim();
+
+      if (!name) return showToast("Please enter your name", "error");
+      if (phone.length < 10) return showToast("Please enter valid 10-digit mobile number", "error");
+      if (orderType === "delivery" && !address && !gpsCoords) return showToast("Please enter delivery address or capture GPS", "error");
+      if (orderType === "dinein" && !tableNo) return showToast("Please enter your table number", "error");
+
+      const btn = document.getElementById("placeOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "Placing Order...";
+
+      try {
+        localStorage.setItem("vmk_cust_info", JSON.stringify({ name, phone, address }));
+        const shortNum = Math.floor(1000 + Math.random() * 9000);
+        const orderNumber = `VMK-${shortNum}`;
+        const orderId = `vmk_${Date.now()}_${shortNum}`;
+
+        const pinRequired = orderType === "delivery" && settings.requireDeliveryPin !== false;
+        const { pin, salt } = generatePinAndSalt();
+        const pinHash = pinRequired ? hashDeliveryPin(orderId, pin, salt) : null;
+
+        const mapsUrl = gpsCoords
+          ? `https://www.google.com/maps?q=${gpsCoords.lat},${gpsCoords.lng}`
+          : address
+            ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address + ", Govindgarh, Rewa, MP")}`
+            : "";
+
+        const orderDoc = {
+          orderId,
+          orderNumber,
+          customerName: name,
+          customerPhone: phone,
+          orderType,
+          tableNo: orderType === "dinein" ? tableNo : "",
+          address: orderType === "delivery" ? (address || `GPS (${gpsCoords.lat}, ${gpsCoords.lng})`) : "",
+          lat: gpsCoords ? gpsCoords.lat : null,
+          lng: gpsCoords ? gpsCoords.lng : null,
+          mapsUrl,
+          items,
+          subtotal,
+          deliveryFee,
+          total,
+          paymentMode,
+          paymentStatus: paymentMode === "UPI" ? "upi_submitted" : "pending",
+          upiRef: document.getElementById("upiRefInput").value.trim(),
+          status: "placed",
+          riderStatus: "none",
+          lockedByRiderId: null,
+          lockedByRiderName: null,
+          lockedByRiderPhone: null,
+          lockExpiresAt: null,
+          rejectedByRiders: [],
+          pinRequired,
+          pinHash,
+          pinSalt: pinRequired ? salt : null,
+          pinVerified: false,
+          verificationMethod: null,
+          overrideReason: null,
+          overrideBy: null,
+          codSettled: false,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+          createdAtMs: Date.now()
+        };
+
+        await setDoc(doc(db, "stores", STORE_ID, "orders", orderId), orderDoc);
+
+        // Save plain PIN ONLY in staff/owner-readable secret doc (never readable by rider!)
+        if (pinRequired) {
+          await setDoc(doc(db, "stores", STORE_ID, "orders", orderId, "secret", "pin"), {
+            pin,
+            orderNumber,
+            createdAt: serverTimestamp()
+          });
+        }
+
+        // Persist active order & PIN on customer's phone
+        localStorage.setItem("vmk_active_order", JSON.stringify({ orderId, orderNumber, pin: pinRequired ? pin : null }));
+
+        cart = {};
+        updateCartBar();
+        renderMenu();
+        modal.classList.remove("open");
+        showToast(`Order ${orderNumber} placed! Live tracking active.`, "success");
+        subscribeActiveOrder();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        showToast("Order failed: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Place Order Now";
+      }
+    };
+
+    // Live Order Tracking for Customer
+    function subscribeActiveOrder() {
+      if (trackedOrderUnsub) { trackedOrderUnsub(); trackedOrderUnsub = null; }
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem("vmk_active_order") || "null"); } catch {}
+      const box = document.getElementById("trackingContainer");
+      if (!saved || !saved.orderId) { box.innerHTML = ""; return; }
+
+      trackedOrderUnsub = onSnapshot(doc(db, "stores", STORE_ID, "orders", saved.orderId), (snap) => {
+        if (!snap.exists()) { box.innerHTML = ""; return; }
+        const o = snap.data();
+        const st = o.status;
+
+        const statusLabels = {
+          placed: ["⏳ Order Sent to Kitchen", "b-orange", 1],
+          accepted: ["🍳 Accepted & Preparing", "b-blue", 2],
+          ready: ["📦 Order Packed & Ready", "b-blue", 2],
+          coming_to_store: ["🛵 Rider Coming to Store", "b-blue", 3],
+          picked_up: ["🚀 Out for Delivery!", "b-orange", 3],
+          completed: ["✅ Delivered / Completed", "b-green", 4],
+          rejected: ["❌ Order Rejected by Store", "b-red", 0]
+        };
+        const [label, badgeCls, stepNum] = statusLabels[st] || ["⏳ Processing", "b-orange", 1];
+
+        const pinHtml = (o.orderType === "delivery" && o.pinRequired && saved.pin && st !== "completed" && st !== "rejected")
+          ? `<div class="pin-box">
+               <div class="pin-label">🔐 Delivery Verification PIN</div>
+               <div class="pin-digits">
+                 ${String(saved.pin).split("").map(d => `<span class="pin-digit">${d}</span>`).join("")}
+               </div>
+               <div class="pin-note">Order lete waqt delivery boy ko yeh 4-digit PIN batayein. Iske bina delivery complete nahi hogi.</div>
+             </div>`
+          : "";
+
+        const riderLine = o.lockedByRiderName && (o.riderStatus === "confirmed" || o.riderStatus === "picked_up")
+          ? `<div style="margin-top:8px;font-size:12.5px;background:#f0fdf4;padding:8px 10px;border-radius:10px;color:#166534;">
+               🛵 <strong>Delivery Partner:</strong> ${escapeHtml(o.lockedByRiderName)}
+               ${o.lockedByRiderPhone ? ` · <a href="tel:${escapeHtml(o.lockedByRiderPhone)}" style="color:#15803d;font-weight:800;">Call Rider</a>` : ""}
+             </div>`
+          : "";
+
+        const waHelp = buildWaLink(settings.phone, `Hi ${settings.storeName}, update chahiye mera order ${o.orderNumber} ke baare me.`);
+
+        box.innerHTML = `
+          <div class="track-card">
+            <div class="track-head">
+              <div>
+                <div class="track-id">Live Order ${escapeHtml(o.orderNumber)}</div>
+                <div style="font-size:12px;color:var(--muted);">${formatINR(o.total)} · ${o.paymentMode} · ${o.orderType.toUpperCase()}</div>
+              </div>
+              <span class="badge ${badgeCls}">${label}</span>
+            </div>
+            ${st !== "rejected" ? `
+              <div class="stepper">
+                <div class="step ${stepNum > 1 ? "done" : stepNum === 1 ? "active" : ""}"><div class="dot">1</div>Placed</div>
+                <div class="step ${stepNum > 2 ? "done" : stepNum === 2 ? "active" : ""}"><div class="dot">2</div>Preparing</div>
+                <div class="step ${stepNum > 3 ? "done" : stepNum === 3 ? "active" : ""}"><div class="dot">3</div>${o.orderType === "delivery" ? "On Way" : "Ready"}</div>
+                <div class="step ${stepNum >= 4 ? "done" : ""}"><div class="dot">✓</div>Done</div>
+              </div>` : `<div style="margin-top:8px;color:var(--red);font-size:13px;font-weight:600;">${escapeHtml(o.rejectReason || "Store could not accept this order.")}</div>`}
+            ${riderLine}
+            ${pinHtml}
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;">
+              <a href="${waHelp}" target="_blank" class="small-btn" style="text-decoration:none;">💬 WhatsApp Store</a>
+              ${(st === "completed" || st === "rejected") ? `<button class="small-btn" id="dismissTrackBtn">Hide Order</button>` : `<span style="font-size:11px;color:var(--muted);">● Live Auto-Updating</span>`}
+            </div>
+          </div>`;
+
+        const dismissBtn = document.getElementById("dismissTrackBtn");
+        if (dismissBtn) {
+          dismissBtn.onclick = () => {
+            localStorage.removeItem("vmk_active_order");
+            box.innerHTML = "";
+          };
+        }
+      });
+    }
+
+    subscribeActiveOrder();
+  </script>
+</body>
+</html>
